@@ -1,0 +1,127 @@
+Se eliminan 103 noticias duplicadas (2225 -> 2122)
+Se eliminan 7 noticias casi duplicadas -> 2115 documentos
+Paso 1 - corpus
+                documentos  palabras_promedio
+categoria                                   
+business              502                329
+entertainment         368                333
+politics              402                456
+sport                 499                330
+tech                  344                514
+total                2115                384 
+
+Paso 3 - vocabulario: 27850 tokens distintos -> 8517 terminos
+
+Paso 4 - A es 8517 x 2115, 1.41% de entradas no nulas
+
+Paso 5 - U (8517, 2115), Sigma 2115x2115, V (2115, 2115); rango numerico de A = 2115
+  ||A - U S V^T||_F/||A||_F = 5.2e-15;  max|U^TU-I|,|V^TV-I| = 6.0e-15
+
+Paso 6 - exactitud 5-NN por k: {2: 0.582, 3: 0.877, 5: 0.961, 10: 0.969, 20: 0.971, 50: 0.967, 100: 0.966, 200: 0.963, 500: 0.959, 2115: 0.955} (TF-IDF completo: 0.955)
+         ARI k-means por k: {2: 0.397, 3: 0.569, 5: 0.897, 10: 0.907, 20: 0.916, 50: 0.917, 100: 0.926, 200: 0.924, 500: 0.888, 2115: 0.922}
+
+Centroides por tema (coordenadas de documentos, componentes 1-10):
+                   c1     c2     c3     c4  ...     c7     c8     c9    c10
+categoria                                  ...                            
+business       0.169 -0.082 -0.065 -0.085  ... -0.012 -0.003 -0.006 -0.001
+entertainment  0.143  0.060 -0.026  0.100  ... -0.015  0.004  0.001  0.017
+politics       0.197 -0.076  0.139  0.027  ...  0.002  0.007  0.000  0.001
+sport          0.155  0.147  0.026 -0.067  ...  0.018 -0.006  0.012 -0.004
+tech           0.187 -0.022 -0.103  0.082  ...  0.010  0.004 -0.004 -0.010
+
+[5 rows x 10 columns]
+
+min(u1) = 8.19e-04, min(v1) = 8.09e-03
+
+Terminos extremos por componente:
+  c1: + people, time, government, world, uk, make, labour, added, set, game
+       - (no hay: u1 >= 0)
+  c2: + game, win, play, cup, team, match, won, england, players, best
+       - government, labour, economy, election, growth, economic, tax, market, minister, party
+  c3: + labour, election, blair, party, tory, howard, tories, minister, brown, government
+       - market, sales, company, firm, mobile, technology, users, growth, music, digital
+  c4: + film, awards, music, people, award, tv, films, actor, best, actress
+       - growth, economy, economic, england, bank, prices, oil, rise, quarter, shares
+  c5: + film, awards, best, award, actor, actress, oscar, dollar, comedy, economy
+       - users, technology, people, mobile, use, software, phone, net, computer, game
+  c6: + company, yukos, court, firm, russian, case, bankruptcy, deal, legal, charges
+       - economy, growth, economic, rate, figures, rates, spending, labour, rise, election
+  c7: + champion, olympic, athens, indoor, athletics, kenteris, championships, iaaf, world, thanou
+       - club, england, chelsea, league, united, shares, game, manager, arsenal, manchester
+  c8: + england, wales, nations, ireland, robinson, rugby, france, coach, scotland, italy
+       - chelsea, club, liverpool, arsenal, seed, league, manchester, open, election, labour
+  c9: + chelsea, club, league, arsenal, kenteris, thanou, iaaf, greek, liverpool, drugs
+       - yukos, seed, open, russian, australian, tax, company, beat, russia, grand
+  c10: + music, band, album, chart, sales, song, record, rock, kenteris, thanou
+       - film, seed, open, security, users, software, russian, virus, win, actress
+
+Paso 8a - palabras vecinas (LSA k=100):
+  film: films (0.879), hollywood (0.873), movie (0.845), productions (0.825), directed (0.792), director (0.775), cast (0.773), jude (0.766)
+  election: polls (0.871), labour (0.867), manifesto (0.851), voters (0.803), slogan (0.797), party (0.779), campaign (0.766), general (0.758)
+  mobile: phones (0.972), mobiles (0.949), handsets (0.936), handset (0.924), phone (0.916), nokia (0.892), ringtones (0.873), multimedia (0.866)
+  oil: barrels (0.886), supplies (0.867), petroleum (0.864), energy (0.815), gas (0.807), gulf (0.806), crude (0.757), refining (0.747)
+  england: robinson (0.78), jonny (0.764), kicker (0.743), wilkinson (0.74), mathew (0.737), coach (0.737), twickenham (0.73), captain (0.727)
+  music: tunes (0.849), songs (0.849), albums (0.82), tracks (0.781), artists (0.743), musicians (0.743), cd (0.719), cds (0.703)
+  tax: taxes (0.902), taxation (0.874), abolishing (0.828), income (0.794), pensioners (0.746), threshold (0.731), inheritance (0.73), stamp (0.699)
+  virus: malicious (0.972), infected (0.968), viruses (0.962), sophos (0.957), infect (0.941), worm (0.923), cluley (0.919), variants (0.913)
+
+Paso 8b - pares de palabras (coseno en TF-IDF vs LSA):
+                 par  docs_w1  docs_w2  docs_ambos  cos_tfidf  cos_lsa
+0      film / movie      226      100          75      0.487    0.845
+1    mobile / phone      106      119          73      0.672    0.916
+2   election / poll      205       80          50      0.388    0.721
+3     car / vehicle       74       24          14      0.400    0.719
+4  economy / growth      187      215         101      0.642    0.882
+5      game / match      324      173          95      0.348    0.578
+
+Paso 8c - documentos vecinos:
+  [tech/001] Ink helps drive democracy in Asia
+      -> [politics/079] 'Fido' to be taken off vote lists (0.665)
+      -> [politics/059] 'Debate needed' on donations cap (0.647)
+      -> [business/357] Soros group warns of Kazakh close (0.609)
+  [business/001] Ad sales boost Time Warner profit
+      -> [business/464] Wall Street cool to eBay's profit (0.803)
+      -> [business/288] GE sees 'excellent' world economy (0.792)
+      -> [business/118] Ericsson sees earnings improve (0.788)
+  [entertainment/010] Uganda bans Vagina Monologues
+      -> [business/043] Saudi ministry to employ women (0.608)
+      -> [business/357] Soros group warns of Kazakh close (0.507)
+      -> [entertainment/351] Women in film 'are earning less' (0.498)
+  [politics/005] Brown ally rejects Budget spree
+      -> [business/106] Golden rule 'intact' says ex-aide (0.931)
+      -> [politics/021] Blair backs 'pre-election budget' (0.883)
+      -> [business/154] Golden rule boost for Chancellor (0.798)
+  [sport/012] Edwards tips Idowu for Euro gold
+      -> [sport/058] Gardener battles to narrow win (0.92)
+      -> [sport/001] Claxton hunting first major medal (0.916)
+      -> [sport/056] Kluft impressed by Sotherton form (0.915)
+  [tech/010] Google's toolbar sparks concern
+      -> [tech/213] Search sites get closer to users (0.895)
+      -> [tech/053] Microsoft launches its own search (0.876)
+      -> [tech/267] The year search became personal (0.869)
+
+Paso 8d - k-means (5 grupos): ARI con k=100: 0.926; con k=2: 0.397
+categoria  business  entertainment  politics  sport  tech
+grupo                                                    
+0                14              5       391      0     1
+1                 9              8         4      0   330
+2                 1              0         1    498     4
+3               478              3         5      1     6
+4                 0            352         1      0     3
+
+74 documentos tienen como vecino mas cercano uno de otro tema. Ejemplos:
+          id                            titulo            vecino                     titulo_vecino
+business/020 Call centre users 'lose patience'      politics/380   Minimum wage increased to £5.05
+business/033 Rich grab half Colombia poor fund      politics/388 Plan to give elderly care control
+business/043    Saudi ministry to employ women entertainment/010     Uganda bans Vagina Monologues
+business/106 Golden rule 'intact' says ex-aide      politics/005   Brown ally rejects Budget spree
+business/113 Brussels raps mobile call charges          tech/098   Mobiles rack up 20 years of use
+business/123   Train strike grips Buenos Aires      politics/042  Strike threat over pension plans
+business/124 Bargain calls widen Softbank loss          tech/129  Broadband in the UK growing fast
+business/129 Iraq to invite phone licence bids          tech/251  Video phone help for deaf people
+business/154  Golden rule boost for Chancellor      politics/021 Blair backs 'pre-election budget'
+business/166  Crossrail link 'to get go-ahead'      politics/369 BAA support ahead of court battle
+business/185  US bank 'loses' customer details          tech/164         Who do you think you are?
+business/205 Orange colour clash set for court          tech/271    US hacker breaks into T-Mobile
+
+Resumen: {"n_original": 2225, "n_duplicados": 103, "n_casi_duplicados": 7, "n_documentos": 2115, "palabras_promedio": 384, "vocabulario_bruto": 27850, "vocabulario_final": 8517, "m": 8517, "n": 2115, "densidad": 0.0141, "rango_numerico": 2115, "r": 2115, "error_reconstruccion": 5.2163752187259074e-15, "error_ortogonalidad": 5.962244586932286e-15, "energia_k1": 0.0305, "energia_k2": 0.0409, "energia_k5": 0.0644, "energia_k10": 0.0865, "energia_k50": 0.1771, "energia_k100": 0.2487, "energia_k200": 0.3562, "energia_k500": 0.5772, "sigma_1_a_5": [8.025, 4.709, 4.352, 4.012, 3.831], "sigma_1_sobre_sigma_2": 1.704, "k_elegido": 100, "exactitud_5nn": {"2": 0.582, "3": 0.8771, "5": 0.9608, "10": 0.9688, "20": 0.9707, "50": 0.9669, "100": 0.966, "200": 0.9626, "500": 0.9589, "2115": 0.9551}, "ari_por_k": {"2": 0.3971, "3": 0.569, "5": 0.8975, "10": 0.9073, "20": 0.9156, "50": 0.9173, "100": 0.9264, "200": 0.9243, "500": 0.8875, "2115": 0.9216}, "exactitud_5nn_tfidf": 0.9551, "u1_min": 0.0008190471507220561, "v1_min": 0.008094913352485297, "ari_kmeans_k100": 0.9264, "ari_kmeans_k2": 0.3971, "n_frontera": 74}

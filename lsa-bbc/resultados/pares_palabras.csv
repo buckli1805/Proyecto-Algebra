@@ -1,0 +1,7 @@
+par,docs_w1,docs_w2,docs_ambos,cos_tfidf,cos_lsa
+film / movie,226,100,75,0.487,0.845
+mobile / phone,106,119,73,0.672,0.916
+election / poll,205,80,50,0.388,0.721
+car / vehicle,74,24,14,0.4,0.719
+economy / growth,187,215,101,0.642,0.882
+game / match,324,173,95,0.348,0.578

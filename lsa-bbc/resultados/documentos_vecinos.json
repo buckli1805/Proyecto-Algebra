@@ -1,0 +1,128 @@
+[
+ {
+  "documento": "tech/001",
+  "titulo": "Ink helps drive democracy in Asia",
+  "vecinos": [
+   [
+    "politics/079",
+    "'Fido' to be taken off vote lists",
+    0.665
+   ],
+   [
+    "politics/059",
+    "'Debate needed' on donations cap",
+    0.647
+   ],
+   [
+    "business/357",
+    "Soros group warns of Kazakh close",
+    0.609
+   ]
+  ]
+ },
+ {
+  "documento": "business/001",
+  "titulo": "Ad sales boost Time Warner profit",
+  "vecinos": [
+   [
+    "business/464",
+    "Wall Street cool to eBay's profit",
+    0.803
+   ],
+   [
+    "business/288",
+    "GE sees 'excellent' world economy",
+    0.792
+   ],
+   [
+    "business/118",
+    "Ericsson sees earnings improve",
+    0.788
+   ]
+  ]
+ },
+ {
+  "documento": "entertainment/010",
+  "titulo": "Uganda bans Vagina Monologues",
+  "vecinos": [
+   [
+    "business/043",
+    "Saudi ministry to employ women",
+    0.608
+   ],
+   [
+    "business/357",
+    "Soros group warns of Kazakh close",
+    0.507
+   ],
+   [
+    "entertainment/351",
+    "Women in film 'are earning less'",
+    0.498
+   ]
+  ]
+ },
+ {
+  "documento": "politics/005",
+  "titulo": "Brown ally rejects Budget spree",
+  "vecinos": [
+   [
+    "business/106",
+    "Golden rule 'intact' says ex-aide",
+    0.931
+   ],
+   [
+    "politics/021",
+    "Blair backs 'pre-election budget'",
+    0.883
+   ],
+   [
+    "business/154",
+    "Golden rule boost for Chancellor",
+    0.798
+   ]
+  ]
+ },
+ {
+  "documento": "sport/012",
+  "titulo": "Edwards tips Idowu for Euro gold",
+  "vecinos": [
+   [
+    "sport/058",
+    "Gardener battles to narrow win",
+    0.92
+   ],
+   [
+    "sport/001",
+    "Claxton hunting first major medal",
+    0.916
+   ],
+   [
+    "sport/056",
+    "Kluft impressed by Sotherton form",
+    0.915
+   ]
+  ]
+ },
+ {
+  "documento": "tech/010",
+  "titulo": "Google's toolbar sparks concern",
+  "vecinos": [
+   [
+    "tech/213",
+    "Search sites get closer to users",
+    0.895
+   ],
+   [
+    "tech/053",
+    "Microsoft launches its own search",
+    0.876
+   ],
+   [
+    "tech/267",
+    "The year search became personal",
+    0.869
+   ]
+  ]
+ }
+]

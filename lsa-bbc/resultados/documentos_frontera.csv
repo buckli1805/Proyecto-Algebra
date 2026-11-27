@@ -1,0 +1,75 @@
+id,titulo,vecino,titulo_vecino
+business/020,Call centre users 'lose patience',politics/380,Minimum wage increased to £5.05
+business/033,Rich grab half Colombia poor fund,politics/388,Plan to give elderly care control
+business/043,Saudi ministry to employ women,entertainment/010,Uganda bans Vagina Monologues
+business/106,Golden rule 'intact' says ex-aide,politics/005,Brown ally rejects Budget spree
+business/113,Brussels raps mobile call charges,tech/098,Mobiles rack up 20 years of use
+business/123,Train strike grips Buenos Aires,politics/042,Strike threat over pension plans
+business/124,Bargain calls widen Softbank loss,tech/129,Broadband in the UK growing fast
+business/129,Iraq to invite phone licence bids,tech/251,Video phone help for deaf people
+business/154,Golden rule boost for Chancellor,politics/021,Blair backs 'pre-election budget'
+business/166,Crossrail link 'to get go-ahead',politics/369,BAA support ahead of court battle
+business/185,US bank 'loses' customer details,tech/164,Who do you think you are?
+business/205,Orange colour clash set for court,tech/271,US hacker breaks into T-Mobile
+business/211,Electronics firms eye plasma deal,tech/193,Gadget market 'to grow in 2005'
+business/213,US bank boss hails 'genius' Smith,politics/385,UK pledges £1bn to vaccine effort
+business/227,Call to save manufacturing jobs,politics/162,"Protect whistleblowers, TUC says"
+business/234,Vodafone appoints new Japan boss,tech/098,Mobiles rack up 20 years of use
+business/241,G7 backs Africa debt relief plan,politics/127,Brown to outline presidency goals
+business/243,Making your office work for you,tech/006,Wi-fi web reaches farmers in Peru
+business/252,BT offers equal access to rivals,tech/352,Slow start to speedy net services
+business/268,Giving financial gifts to children,politics/103,Minimum rate for foster parents
+business/271,Arsenal 'may seek full share listing',sport/196,Wenger signs new deal
+business/342,Honda wins China copyright ruling,politics/386,Straw backs ending China embargo
+business/382,Ban on forced retirement under 65,politics/132,Retirement age could be scrapped
+business/390,Wal-Mart to pay $14m in gun suit,entertainment/113,Wal-Mart is sued over rude lyrics
+business/397,Green reports shun supply chain,entertainment/194,Ethnic producers 'face barriers'
+business/482,Businesses fail to plan for HIV,politics/127,Brown to outline presidency goals
+business/484,UK young top Euro earnings league,entertainment/022,Fears raised over ballet future
+entertainment/010,Uganda bans Vagina Monologues,business/043,Saudi ministry to employ women
+entertainment/026,UK's National Gallery in the pink,business/441,Trade gap narrows as exports rise
+entertainment/113,Wal-Mart is sued over rude lyrics,business/390,Wal-Mart to pay $14m in gun suit
+entertainment/147,Beastie Boys win sampling battle,tech/092,Norway upholds 'Napster' ruling
+entertainment/148,Pupils to get anti-piracy lessons,politics/172,Faith schools citizenship warning
+entertainment/193,CSI shows give 'unrealistic view',tech/165,'Brainwave' cap controls computer
+entertainment/194,Ethnic producers 'face barriers',business/397,Green reports shun supply chain
+entertainment/202,BBC 'should allow more scrutiny',politics/023,E-University 'disgraceful waste'
+entertainment/220,New media battle for Bafta awards,tech/046,BBC leads interactive Bafta wins
+entertainment/271,German music in a 'zombie' state,tech/145,Musicians 'upbeat' about the net
+entertainment/313,BBC to pour £9m into new comedy,tech/113,Viewers to be able to shape TV
+entertainment/351,Women in film 'are earning less',politics/003,Hewitt decries 'career sexism'
+entertainment/366,Bollywood DVD fraudster is jailed,tech/043,DVD copy protection strengthened
+politics/005,Brown ally rejects Budget spree,business/106,Golden rule 'intact' says ex-aide
+politics/063,Drive to 'save' festive holidays,business/317,Christmas shoppers flock to tills
+politics/109,UK firms 'embracing e-commerce',tech/211,Millions to miss out on the net
+politics/113,MP's shock at long lost daughter,entertainment/016,Arthur Hailey: King of the bestsellers
+politics/132,Retirement age could be scrapped,business/382,Ban on forced retirement under 65
+politics/139,Straw praises Kashmir moves,business/377,VW considers opening Indian plant
+politics/140,UK helps raped Rwandan women,business/482,Businesses fail to plan for HIV
+politics/162,"Protect whistleblowers, TUC says",business/227,Call to save manufacturing jobs
+politics/178,Hatfield executives go on trial,business/508,HealthSouth ex-boss goes on trial
+politics/199,Game warnings 'must be clearer',tech/231,Parents face video game lessons
+politics/263,How political squabbles snowball,tech/401,Losing yourself in online gaming
+politics/380,Minimum wage increased to £5.05,business/020,Call centre users 'lose patience'
+politics/389,EU rules 'won't stop UK spending',business/154,Golden rule boost for Chancellor
+sport/124,Ferdinand casts doubt over Glazer,business/293,Glazer makes new Man Utd approach
+sport/131,Newry to fight cup exit in courts,business/291,Tobacco giants hail court ruling
+sport/251,Bates seals takeover,business/224,Man Utd to open books to Glazer
+sport/271,Henry tipped for Fifa award,entertainment/024,Paraguay novel wins US book prize
+sport/451,Moya fights back for Indian title,politics/208,Gurkhas to help tsunami victims
+tech/001,Ink helps drive democracy in Asia,politics/079,'Fido' to be taken off vote lists
+tech/006,Wi-fi web reaches farmers in Peru,business/243,Making your office work for you
+tech/028,Piero gives rugby perspective,sport/359,Ruddock backs Yapp's credentials
+tech/033,Global digital divide 'narrowing',business/241,G7 backs Africa debt relief plan
+tech/046,BBC leads interactive Bafta wins,entertainment/220,New media battle for Bafta awards
+tech/051,Blind student 'hears in colour',business/243,Making your office work for you
+tech/090,Web radio takes Spanish rap global,entertainment/197,John Peel replacement show begins
+tech/120,Dozens held over ID fraud site,business/079,ID theft surge hits US consumers
+tech/145,Musicians 'upbeat' about the net,entertainment/271,German music in a 'zombie' state
+tech/192,Mobile gaming takes off in India,business/019,India widens access to telecoms
+tech/202,Remote control rifle range debuts,politics/169,'No-one can define new hunt ban'
+tech/209,Man auctions ad space on forehead,business/449,Wal-Mart fights back at accusers
+tech/231,Parents face video game lessons,politics/199,Game warnings 'must be clearer'
+tech/235,Internet boom for gift shopping,business/317,Christmas shoppers flock to tills
+tech/271,US hacker breaks into T-Mobile,business/205,Orange colour clash set for court
+tech/384,China 'ripe' for media explosion,business/437,China bans new tobacco factories
