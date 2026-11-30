@@ -1,10 +1,8 @@
-"""Ejecuta el análisis LSA y guarda figuras y tablas del proyecto IMT2230."""
+#Ejecuta el analisis LSA y guarda figuras y tablas del proyecto
 
 import json
 from pathlib import Path
-
 import matplotlib
-
 from bbc_lsa.datos import RUTA_CORPUS
 from bbc_lsa.modelo import K_ELEGIDO, calcular_svd, evaluar_dimensiones
 from bbc_lsa.semantica import explorar_documentos, explorar_terminos, interpretar_componentes
