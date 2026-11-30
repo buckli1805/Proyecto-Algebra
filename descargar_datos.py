@@ -12,8 +12,8 @@ def main():
             f"No se pudo preparar el corpus: {error}\n"
             f"Descarga manual: {URL}/archive/{REVISION}.zip\n"
             "Extraiga el ZIP como data/bbc-datasets/ junto a este script. "
-            "Si ya hay una copia incompleta o de otra versión, muévala primero.") 
-            from error
+            "Si ya hay una copia incompleta o de otra versión, muévala primero."
+            ) from error
 
 if __name__ == "__main__":
     main()
