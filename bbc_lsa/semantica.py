@@ -1,10 +1,8 @@
-"""Interpretación de componentes, vecindades y cruce de temas."""
+#Interpretación de componentes, vecindades y cruce de temas.
 
 import json
-
 import numpy as np
 import pandas as pd
-
 from .modelo import K_ELEGIDO, normalizar
 
 CONSULTAS = ["film", "election", "mobile", "oil", "england", "music", "tax", "virus"]

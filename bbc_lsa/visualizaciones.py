@@ -1,9 +1,8 @@
-"""Espectro singular y proyecciones 2D de documentos y términos."""
+#Espectro singular y proyecciones 2D de documentos y términos
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
 from .datos import CATEGORIAS
 from .modelo import K_ELEGIDO
 
@@ -18,7 +17,6 @@ ESTILO = {
     "grid.color": GRILLA, "grid.linewidth": 0.6, "axes.spines.top": False,
     "axes.spines.right": False, "legend.frameon": False,
 }
-
 
 def graficar_espectro(s, energia, metricas, figuras):
     with plt.rc_context(ESTILO):
@@ -66,7 +64,7 @@ def graficar_documentos(ax, coordenadas, temas, a, b):
 
 
 def ubicar_etiquetas(ax, etiquetas):
-    """Coloca cada etiqueta en el primer desplazamiento que no choca con las anteriores."""
+    #Coloca cada etiqueta en el primer desplazamiento que no choca con las anteriores.
     fig = ax.figure
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()

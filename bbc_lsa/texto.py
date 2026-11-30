@@ -1,9 +1,8 @@
-"""Carga, deduplicación y matriz término-documento TF-IDF."""
+#Carga, deduplicación y matriz término-documento TF-IDF.
 
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
-
 from .datos import CATEGORIAS, validar_corpus
 
 PATRON_TERMINOS = r"(?u)\b[a-zA-Z][a-zA-Z]+\b"
@@ -29,7 +28,7 @@ def cargar_documentos(corpus):
 def matriz_textual(corpus, resultados, resumen):
     docs = cargar_documentos(corpus)
     n_original = len(docs)
-    # Una misma secuencia de tokens en minúsculas puede tener puntuación o cifras distintas.
+    # Una misma secuencia de tokens en minusculas puede tener puntuación o cifras distintas.
     clave = docs["texto"].str.lower().str.findall(r"[a-z]+").str.join(" ")
     docs = docs[~clave.duplicated(keep="first")].reset_index(drop=True)
     n_duplicados = n_original - len(docs)
@@ -62,7 +61,7 @@ def matriz_textual(corpus, resultados, resumen):
     terminos = vectorizador.get_feature_names_out()
     print(f"Paso 3 - vocabulario: {vocabulario_bruto} tokens distintos -> {len(terminos)} términos")
 
-    # X tiene documentos por fila; A tiene términos por fila.
+    # X tiene documentos por fila, A tiene términos por fila.
     A = X.T.toarray()
     m, n = A.shape
     densidad = np.count_nonzero(A) / A.size

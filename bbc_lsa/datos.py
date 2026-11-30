@@ -1,4 +1,4 @@
-"""Fuente pública y versión del corpus BBC News usada en el proyecto."""
+#Fuente publica y versión del corpus BBC News usada en el proyecto.
 
 import subprocess
 from pathlib import Path
@@ -7,9 +7,8 @@ from tempfile import TemporaryDirectory
 URL = "https://github.com/derekgreene/bbc-datasets"
 REVISION = "d81c6d9543cb90683b6927f35f6d06ccb4f59b55"
 RUTA_CORPUS = Path("data/bbc-datasets/raw/bbc")
-RECUENTOS = {"business": 510, "entertainment": 386, "politics": 417, "sport": 511, "tech": 401}
+RECUENTOS = {"business": 510, "entertainment": 386, "politics": 417, "sport": 511, "tech": 401} # suman el total de archivos
 CATEGORIAS = tuple(RECUENTOS)
-
 
 def validar_corpus(corpus):
     for categoria, esperado in RECUENTOS.items():
@@ -17,7 +16,6 @@ def validar_corpus(corpus):
         if encontrados != esperado:
             raise ValueError(f"Corpus incompleto en {corpus}: {categoria} tiene "
                              f"{encontrados} archivos, se esperaban {esperado}.")
-
 
 def descargar_corpus(raiz):
     corpus = raiz / RUTA_CORPUS

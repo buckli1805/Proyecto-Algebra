@@ -1,4 +1,4 @@
-"""SVD corta, coordenadas de proyección y métricas para elegir dimensión."""
+#SVD corta, coordenadas de proyección y métricas para elegir dimensión.
 
 import numpy as np
 import pandas as pd
@@ -10,11 +10,10 @@ from sklearn.neighbors import KNeighborsClassifier
 SEMILLA = 0
 K_ELEGIDO = 100
 
-
 def calcular_svd(A, resumen):
     U, s, Vt = np.linalg.svd(A, full_matrices=False)
     r = len(s)
-    # Convención de signo para los pares singulares; no fija bases de subespacios repetidos.
+    # Convención de signo para los pares singulares, no fija bases de subespacios repetidos.
     signo = np.sign(U[np.abs(U).argmax(axis=0), np.arange(r)])
     U, V = U * signo, Vt.T * signo
     identidad = np.eye(r)
@@ -25,18 +24,15 @@ def calcular_svd(A, resumen):
     resumen.update(rango_numerico=rango, r=r, error_reconstruccion=float(err_rec),
                    error_ortogonalidad=float(err_ort))
     print(f"Paso 5 - U {U.shape}, Sigma {r}x{r}, V {V.shape}; rango numérico de A = {rango}")
-    print(f"  ||A - U S V^T||_F/||A||_F = {err_rec:.1e}; "
-          f"max|U^TU-I|,|V^TV-I| = {err_ort:.1e}\n")
+    print(f"  ||A - U S V^T||_F/||A||_F = {err_rec:.1e}; "f"max|U^TU-I|,|V^TV-I| = {err_ort:.1e}\n")
     return U, s, V
-
 
 def normalizar(M):
     return M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-12)
 
-
 def evaluar_dimensiones(A, s, V, temas, resultados, resumen):
     # Por ortogonalidad de las matrices u_i v_i^T en Frobenius, la energía
-    # retenida de la truncación es la suma de los sigma_i² retenidos sobre el total.
+    # retenida de la truncación es la suma de los sigma_i^2 retenidos sobre el total.
     energia = np.cumsum(s**2) / np.sum(s**2)
     for k in [1, 2, 5, 10, 50, 100, 200, 500]:
         resumen[f"energia_k{k}"] = round(float(energia[k - 1]), 4)
