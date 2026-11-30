@@ -11,8 +11,8 @@
  "densidad": 0.0141,
  "rango_numerico": 2115,
  "r": 2115,
- "error_reconstruccion": 5.2163752187259074e-15,
- "error_ortogonalidad": 5.962244586932286e-15,
+ "error_reconstruccion": 4.1305467504413864e-15,
+ "error_ortogonalidad": 7.224255915705413e-15,
  "energia_k1": 0.0305,
  "energia_k2": 0.0409,
  "energia_k5": 0.0644,
@@ -55,8 +55,8 @@
   "2115": 0.9216
  },
  "exactitud_5nn_tfidf": 0.9551,
- "u1_min": 0.0008190471507220561,
- "v1_min": 0.008094913352485297,
+ "u1_min": 0.0008190471507220564,
+ "v1_min": 0.008094913352485295,
  "ari_kmeans_k100": 0.9264,
  "ari_kmeans_k2": 0.3971,
  "n_frontera": 74

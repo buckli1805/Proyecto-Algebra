@@ -1,0 +1,23 @@
+# Sistema operativo
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Datos de trabajo y notas privadas
+/data/
+/extra/
+
+# Python y Jupyter
+__pycache__/
+*.py[cod]
+/.venv/
+.ipynb_checkpoints/
+
+# Archivos auxiliares de LaTeX
+/informe/*.aux
+/informe/*.fdb_latexmk
+/informe/*.fls
+/informe/*.log
+/informe/*.out
+/informe/*.synctex.gz

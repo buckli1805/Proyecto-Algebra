@@ -1,5 +1,5 @@
-Se eliminan 103 noticias duplicadas (2225 -> 2122)
-Se eliminan 7 noticias casi duplicadas -> 2115 documentos
+Se eliminan 103 noticias repetidas tras normalizar (2225 -> 2122)
+Se eliminan 7 noticias equivalentes en TF-IDF -> 2115 documentos
 Paso 1 - corpus
                 documentos  palabras_promedio
 categoria                                   
@@ -10,12 +10,11 @@ sport                 499                330
 tech                  344                514
 total                2115                384 
 
-Paso 3 - vocabulario: 27850 tokens distintos -> 8517 terminos
-
+Paso 3 - vocabulario: 27850 tokens distintos -> 8517 términos
 Paso 4 - A es 8517 x 2115, 1.41% de entradas no nulas
 
-Paso 5 - U (8517, 2115), Sigma 2115x2115, V (2115, 2115); rango numerico de A = 2115
-  ||A - U S V^T||_F/||A||_F = 5.2e-15;  max|U^TU-I|,|V^TV-I| = 6.0e-15
+Paso 5 - U (8517, 2115), Sigma 2115x2115, V (2115, 2115); rango numérico de A = 2115
+  ||A - U S V^T||_F/||A||_F = 4.1e-15; max|U^TU-I|,|V^TV-I| = 7.2e-15
 
 Paso 6 - exactitud 5-NN por k: {2: 0.582, 3: 0.877, 5: 0.961, 10: 0.969, 20: 0.971, 50: 0.967, 100: 0.966, 200: 0.963, 500: 0.959, 2115: 0.955} (TF-IDF completo: 0.955)
          ARI k-means por k: {2: 0.397, 3: 0.569, 5: 0.897, 10: 0.907, 20: 0.916, 50: 0.917, 100: 0.926, 200: 0.924, 500: 0.888, 2115: 0.922}
@@ -33,7 +32,7 @@ tech           0.187 -0.022 -0.103  0.082  ...  0.010  0.004 -0.004 -0.010
 
 min(u1) = 8.19e-04, min(v1) = 8.09e-03
 
-Terminos extremos por componente:
+Términos extremos por componente:
   c1: + people, time, government, world, uk, make, labour, added, set, game
        - (no hay: u1 >= 0)
   c2: + game, win, play, cup, team, match, won, england, players, best
@@ -109,7 +108,7 @@ grupo
 3               478              3         5      1     6
 4                 0            352         1      0     3
 
-74 documentos tienen como vecino mas cercano uno de otro tema. Ejemplos:
+74 documentos tienen como vecino más cercano uno de otro tema. Ejemplos:
           id                            titulo            vecino                     titulo_vecino
 business/020 Call centre users 'lose patience'      politics/380   Minimum wage increased to £5.05
 business/033 Rich grab half Colombia poor fund      politics/388 Plan to give elderly care control
@@ -124,4 +123,4 @@ business/166  Crossrail link 'to get go-ahead'      politics/369 BAA support ahe
 business/185  US bank 'loses' customer details          tech/164         Who do you think you are?
 business/205 Orange colour clash set for court          tech/271    US hacker breaks into T-Mobile
 
-Resumen: {"n_original": 2225, "n_duplicados": 103, "n_casi_duplicados": 7, "n_documentos": 2115, "palabras_promedio": 384, "vocabulario_bruto": 27850, "vocabulario_final": 8517, "m": 8517, "n": 2115, "densidad": 0.0141, "rango_numerico": 2115, "r": 2115, "error_reconstruccion": 5.2163752187259074e-15, "error_ortogonalidad": 5.962244586932286e-15, "energia_k1": 0.0305, "energia_k2": 0.0409, "energia_k5": 0.0644, "energia_k10": 0.0865, "energia_k50": 0.1771, "energia_k100": 0.2487, "energia_k200": 0.3562, "energia_k500": 0.5772, "sigma_1_a_5": [8.025, 4.709, 4.352, 4.012, 3.831], "sigma_1_sobre_sigma_2": 1.704, "k_elegido": 100, "exactitud_5nn": {"2": 0.582, "3": 0.8771, "5": 0.9608, "10": 0.9688, "20": 0.9707, "50": 0.9669, "100": 0.966, "200": 0.9626, "500": 0.9589, "2115": 0.9551}, "ari_por_k": {"2": 0.3971, "3": 0.569, "5": 0.8975, "10": 0.9073, "20": 0.9156, "50": 0.9173, "100": 0.9264, "200": 0.9243, "500": 0.8875, "2115": 0.9216}, "exactitud_5nn_tfidf": 0.9551, "u1_min": 0.0008190471507220561, "v1_min": 0.008094913352485297, "ari_kmeans_k100": 0.9264, "ari_kmeans_k2": 0.3971, "n_frontera": 74}
+Resumen: {"n_original": 2225, "n_duplicados": 103, "n_casi_duplicados": 7, "n_documentos": 2115, "palabras_promedio": 384, "vocabulario_bruto": 27850, "vocabulario_final": 8517, "m": 8517, "n": 2115, "densidad": 0.0141, "rango_numerico": 2115, "r": 2115, "error_reconstruccion": 4.1305467504413864e-15, "error_ortogonalidad": 7.224255915705413e-15, "energia_k1": 0.0305, "energia_k2": 0.0409, "energia_k5": 0.0644, "energia_k10": 0.0865, "energia_k50": 0.1771, "energia_k100": 0.2487, "energia_k200": 0.3562, "energia_k500": 0.5772, "sigma_1_a_5": [8.025, 4.709, 4.352, 4.012, 3.831], "sigma_1_sobre_sigma_2": 1.704, "k_elegido": 100, "exactitud_5nn": {"2": 0.582, "3": 0.8771, "5": 0.9608, "10": 0.9688, "20": 0.9707, "50": 0.9669, "100": 0.966, "200": 0.9626, "500": 0.9589, "2115": 0.9551}, "ari_por_k": {"2": 0.3971, "3": 0.569, "5": 0.8975, "10": 0.9073, "20": 0.9156, "50": 0.9173, "100": 0.9264, "200": 0.9243, "500": 0.8875, "2115": 0.9216}, "exactitud_5nn_tfidf": 0.9551, "u1_min": 0.0008190471507220564, "v1_min": 0.008094913352485295, "ari_kmeans_k100": 0.9264, "ari_kmeans_k2": 0.3971, "n_frontera": 74}

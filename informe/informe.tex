@@ -1,0 +1,494 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% En Overleaf se usa babel en espanol; si no esta instalado, se traducen
+% a mano los nombres de figuras y tablas.
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}}
+  {\usepackage[english]{babel}
+   \addto\captionsenglish{\renewcommand{\figurename}{Figura}%
+     \renewcommand{\tablename}{Tabla}\renewcommand{\refname}{Referencias}%
+     \renewcommand{\abstractname}{Resumen}}}
+\usepackage[hmargin=2.3cm,vmargin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Span}{\operatorname{Span}}
+\newcommand{\cat}[1]{\textit{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/buckli1805/Proyecto-Algebra}
+
+% ---------------------------------------------------------------------------
+\begin{document}
+
+\begin{center}
+  {\small Pontificia Universidad Católica de Chile \\
+   IMT2230 Álgebra Lineal Avanzada y Modelamiento --- 2026-2}\\[10pt]
+  {\LARGE\bfseries Proyecto Computacional}\\[4pt]
+  {\Large Análisis semántico latente (LSA) de noticias de la BBC}\\[10pt]
+  Javier Muñoz Lobos \quad Benjamín Cid \quad Thomas Johnson\\[4pt]
+  {\small Profesor: Alexander Kozachinskiy \quad Ayudante: Victoria Otárola}\\[4pt]
+  {\small Repositorio con el código: \url{\repo}}
+\end{center}
+
+\begin{abstract}
+\noindent
+Aplicamos análisis semántico latente a 2115 noticias de la BBC de cinco temas.
+Construimos la matriz término-documento TF-IDF $A\in\R^{8517\times 2115}$ y
+calculamos su descomposición $A=U\Sigma V^{T}$. Con 5 componentes, un clasificador
+5-NN logra 96,08\,\% de exactitud en una evaluación dentro del corpus. Con
+$k=100$, k-means reencuentra los cinco temas sin usar etiquetas para ajustar los
+grupos (ARI $=0{,}9264$). Algunos términos relacionados quedan más cerca que en
+TF-IDF: el coseno de \emph{film/movie} aumenta de $0{,}49$ a $0{,}84$.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Corpus}
+
+Usamos el \textbf{BBC News dataset}: 2225 artículos publicados en el sitio de
+BBC News entre 2004 y 2005, clasificados por la fuente en cinco temas
+\cite{greene2006}. Está disponible para investigación y uso no comercial. El
+script \code{descargar\_datos.py} obtiene una revisión fija del repositorio del autor
+(\url{https://github.com/derekgreene/bbc-datasets}), y nuestro script
+de análisis retiene \textbf{2115 documentos} (tabla~\ref{tab:corpus}): descarta
+103 repeticiones tras normalizar el texto y 7 vectores TF-IDF equivalentes
+(sección~\ref{sec:prep}).
+
+Nos interesa porque trae etiquetas temáticas que la SVD \emph{no} usa. Eso
+permite contrastar lo que el método descubre con una clasificación humana
+conocida. Además, los temas tienen fronteras naturales difusas (economía y
+política, tecnología y negocios), lo que pone a prueba el método.
+
+\begin{table}[H]
+\centering
+\caption{Corpus BBC News \cite{greene2006} después de eliminar duplicados.}
+\label{tab:corpus}
+\begin{tabular}{lrr}
+\toprule
+Tema & Documentos & Palabras promedio por noticia \\
+\midrule
+\cat{business}      & 502 & 329 \\
+\cat{entertainment} & 368 & 333 \\
+\cat{politics}      & 402 & 456 \\
+\cat{sport}         & 499 & 330 \\
+\cat{tech}          & 344 & 514 \\
+\midrule
+\textbf{Total}      & \textbf{2115} & \textbf{384} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Hipótesis inicial}
+
+Antes del análisis planteamos tres hipótesis. \textbf{H1:} unas cinco componentes
+bastarán para separar los cinco temas, pues cada uno tiene vocabulario propio.
+\textbf{H2:} \cat{sport} será el tema más aislado (\emph{match, cup, players});
+\cat{business} y \cat{politics} se mezclarán por la economía (\emph{tax, budget,
+growth}), y \cat{tech} se acercará a \cat{business} en noticias sobre empresas
+tecnológicas. \textbf{H3:} palabras como \emph{film/movie}, de significado
+parecido pero que no siempre coocurren, quedarán más cerca en el espacio reducido.
+
+% ---------------------------------------------------------------------------
+\section{Preprocesamiento y matriz término-documento}
+\label{sec:prep}
+
+El vocabulario de los documentos retenidos pasa de 27\,850 tokens distintos
+a $m=8517$ términos. Aplicamos las decisiones de la tabla~\ref{tab:prep} con
+\code{TfidfVectorizer} de scikit-learn.
+
+\begin{table}[H]
+\centering
+\caption{Decisiones de preprocesamiento.}
+\label{tab:prep}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Decisión & Elección & Motivo \\
+\midrule
+Duplicados & Se descartan 103 repeticiones de secuencias de tokens de letras en minúsculas y 7 vectores TF-IDF iguales a 10 decimales &
+  Evita contar dos veces un mismo contenido o una misma representación \\
+Tokenización & Tokens de 2 o más letras ASCII, en minúsculas &
+  Homogeneiza el vocabulario y descarta tokens numéricos y signos \\
+Stopwords & Lista del inglés de scikit-learn, más palabras del estilo periodístico (\emph{said, told, mr, year, new}, \dots) &
+  Son frecuentes en todos los temas y dominarían las primeras componentes \\
+Poco informativos & \code{min\_df}\,=\,5 y \code{max\_df}\,=\,0,5 &
+  Quita erratas y nombres propios aislados, y términos presentes en más de la mitad de las noticias \\
+Pesos & TF-IDF con $tf$ sublineal, $1+\log(tf)$ &
+  Una palabra repetida 10 veces no pesa 10 veces más; las palabras raras en el corpus pesan más \\
+Normalización & Norma euclidiana 1 por documento &
+  Una noticia larga no domina solo por su longitud \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No lematizamos, para observar si la proyección acerca variantes como
+\emph{tax/taxes} (sección~\ref{sec:expl}). Usamos
+$\mathrm{idf}(t)=1+\log\bigl((1+n)/(1+\mathrm{df}(t))\bigr)$, donde
+$\mathrm{df}(t)$ es el número de documentos con el término $t$.
+
+scikit-learn entrega una matriz $X$ con documentos en filas, así que trabajamos
+con
+\[
+  A = X^{T}\in\R^{8517\times 2115},
+\]
+donde la fila $t$ es el término $t$, la columna $d$ es la noticia $d$, y
+$A_{td}$ es el peso TF-IDF de $t$ en $d$. Solo el 1,41\,\% de las entradas es
+distinto de cero. Todas son no negativas y cada columna tiene norma 1.
+
+% ---------------------------------------------------------------------------
+\section{SVD y valores singulares}
+\label{sec:svd}
+
+\paragraph{Cálculo.} Usamos \code{numpy.linalg.svd} con
+\code{full\_matrices=False}, es decir, la SVD corta. Sus factores son
+$U\in\R^{8517\times r}$ y $V\in\R^{2115\times r}$ con columnas ortonormales,
+y $\Sigma\in\R^{r\times r}$ diagonal, con $r=\min(m,n)$ y $r=2115$.
+Los valores singulares se ordenan $\sigma_1\ge\dots\ge\sigma_r\ge0$.
+El rango numérico es 2115. Verificamos un error relativo de reconstrucción
+$\|A-U\Sigma V^{T}\|_F/\|A\|_F\approx4\cdot10^{-15}$ y un error máximo, por
+entrada, de $7\cdot10^{-15}$ en $U^{T}U$ y $V^{T}V$ respecto a la identidad.
+Fijamos el signo conjunto de cada par $(u_i,v_i)$ para que la coordenada de
+mayor módulo de $u_i$ sea positiva.
+
+\paragraph{Primera componente.} Para un vector unitario $x\in\R^n$, la SVD da
+$\|Ax\|_2^2=\sum_i\sigma_i^2\langle v_i,x\rangle^2\le\sigma_1^2$. Como
+$\sigma_1>\sigma_2$, solo $x=\pm v_1$ alcanza la igualdad. Por la desigualdad
+triangular y porque $A_{td}\ge0$, se cumple $|Av_1|\le A|v_1|$ coordenada a
+coordenada. Por lo tanto
+\[
+  \sigma_1=\|Av_1\|_2\le\|A\,|v_1|\|_2\le\sigma_1.
+\]
+Así $|v_1|$ también maximiza y podemos elegir $v_1\ge0$ y
+$u_1=Av_1/\sigma_1\ge0$. La desigualdad no garantiza positividad estricta;
+en este corpus sí la observamos, con mínimos $8\cdot10^{-4}$ y $8\cdot10^{-3}$,
+respectivamente para $u_1$ y $v_1$. El eje $u_1$ capta una dirección común a las
+noticias: sus centroides temáticos solo van de 0,14 a 0,20 y la separación es
+más visible en las siguientes componentes.
+
+\paragraph{Decaimiento.} $\sigma_1=8{,}03$ destaca sobre el resto
+($\sigma_2=4{,}71$, $\sigma_3=4{,}35$, $\sigma_4=4{,}01$, $\sigma_5=3{,}83$).
+La caída se hace más lenta alrededor de $i=7$ ($\sigma_7\approx3{,}1$;
+figura~\ref{fig:sv}). Definimos la truncación
+$A_k=\sum_{i=1}^k\sigma_i u_iv_i^T$. En el producto de Frobenius (suma del
+producto de las entradas), las matrices $u_iv_i^T$ son ortonormales: al sumar
+sobre filas y columnas, el producto se factoriza como
+$\langle u_i,u_j\rangle\langle v_i,v_j\rangle=\delta_{ij}$.
+Por Pitágoras, la fracción de energía retenida es
+\[
+  E_k=\frac{\|A_k\|_F^2}{\|A\|_F^2}
+  =\frac{\sum_{i=1}^k\sigma_i^2}{\sum_{i=1}^r\sigma_i^2}.
+\]
+Obtenemos 6,4\,\% con $k=5$, 24,9\,\% con $k=100$ y 57,7\,\% con $k=500$.
+Como $A_k$ y $A-A_k$ son ortogonales, el error relativo de la truncación es
+$\sqrt{1-E_k}$, aproximadamente 0,87 para $k=100$.
+
+\paragraph{Elección de $k=100$.} Comparamos la separación de temas con dos
+métricas. La primera es la exactitud del 5-NN por coseno, con cinco particiones
+estratificadas. TF-IDF y SVD se ajustan con todos los textos sin etiquetas;
+solo el clasificador se ajusta dentro de cada partición. Por ello la exactitud
+describe la separación en este corpus y no estima el rendimiento en noticias
+inéditas. Sube de 58,20\,\% ($k=2$) a 96,08\,\% ($k=5$), alcanza 97,07\,\%
+en $k=20$ y baja a 95,51\,\% en $k=2115$, igual que con el TF-IDF completo.
+
+La segunda métrica es el índice de Rand ajustado (ARI), que compara los cinco
+grupos de k-means sobre coordenadas normalizadas con los temas, usados solo
+para evaluar el agrupamiento. Entre los $k$ ensayados, el mayor ARI es 0,9264
+en $k=100$ (0,9243 en $k=200$). Elegimos $\mathbf{k=100}$ porque obtiene ese
+acuerdo con 24,9\,\% de la energía y ofrece una representación para explorar
+vecindades léxicas (sección~\ref{sec:expl}). Como precedente, Deerwester
+et al.\ \cite{deerwester1990} usaron 100 factores en sus experimentos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig1_valores_singulares.png}
+\caption{Izquierda: los 2115 valores singulares (escala log). Centro: los
+primeros 50. Derecha: energía retenida por $A_k$, exactitud del clasificador
+5-NN y ARI de k-means según $k$; la línea discontinua marca $k=100$.}
+\label{fig:sv}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Representación de documentos y términos en 2D}
+\label{sec:2d}
+
+\paragraph{Cómo se calculan las proyecciones.} Un término $t$ es la fila $A_t$
+de $A$, un vector de $\R^{n}$. Su proyección ortogonal en el plano
+$\Span(v_a,v_b)$ se escribe en la base ortonormal $\{v_a,v_b\}$ con coordenadas
+$(\langle A_t,v_a\rangle,\langle A_t,v_b\rangle)$. Para todos los términos a la
+vez, esto es la matriz $A[v_a\ v_b]$, de $m\times2$. Del mismo modo, un documento
+$d$ es la columna $A^{d}\in\R^{m}$, y sus coordenadas en $\Span(u_a,u_b)$ son las
+filas de $A^T[u_a\ u_b]$, de $n\times2$. Por la SVD,
+\[
+  Av_i=\sigma_i u_i, \qquad A^{T}u_i=\sigma_i v_i,
+\]
+de modo que las coordenadas del término y el documento son $\sigma_i(u_i)_t$ y
+$\sigma_i(v_i)_d$. El código calcula ambos productos matriciales
+y verifica estas fórmulas en las primeras cinco componentes antes
+de elegir los ejes. Los dos gráficos comparten el índice $i$: si término y
+documento tienen coordenadas del mismo signo en ese eje, su contribución
+$\sigma_i(u_i)_t(v_i)_d$ a la reconstrucción de $A_{td}$ es positiva.
+
+\paragraph{Pares elegidos.} Partimos de $(1,2)$ porque sus valores singulares son
+los mayores. Como $u_1$ capta una dirección común (sección~\ref{sec:svd}), el par
+$(2,3)$ hace más visible la separación temática, y el $(4,5)$ ayuda a separar
+temas que se mezclan en los planos anteriores.
+
+\paragraph{Documentos (figuras~\ref{fig:docs} y~\ref{fig:docs45}).} En el primer
+plano, el eje $u_2$ pone \cat{sport} arriba (centroide $+0{,}15$), con
+\cat{business} y \cat{politics} superpuestos abajo (ambos cerca de $-0{,}08$).
+Al incorporar $u_3$, \cat{politics} sube (centroide $+0{,}14$), \cat{sport}
+queda a la derecha y \cat{business} abajo a la izquierda, con solapamiento
+cerca de \cat{tech}. En el tercer plano, $u_4$ opone
+\cat{entertainment}/\cat{tech} a \cat{business}/\cat{sport}, y $u_5$ separa
+los temas dentro de cada par. Se ven cuatro brazos con \cat{politics} cerca
+del centro.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig2_documentos_2d.png}
+\caption{Las 2115 noticias proyectadas en $\Span(u_1,u_2)$ (izquierda) y
+$\Span(u_2,u_3)$ (derecha). Color y forma indican el tema según la fuente; la
+SVD no usa esa información.}
+\label{fig:docs}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/fig4_documentos_u4_u5.png}
+\caption{Noticias proyectadas en $\Span(u_4,u_5)$: cuatro brazos con
+\cat{politics} cerca del centro.}
+\label{fig:docs45}
+\end{figure}
+
+\paragraph{Términos (figura~\ref{fig:terms}).} Se muestran los 8517 términos y
+se resaltan seis por tema. Para cada tema tomamos los de mayor peso TF-IDF
+medio entre aquellos cuyo peso medio en ese tema supera la suma de sus pesos
+medios en los otros cuatro. El primer panel separa por $v_2$ a \emph{game, cup}
+de \emph{government, economy}; sus coordenadas en $v_1$ son positivas porque
+las filas tienen peso positivo en algún documento y $v_1$ es positivo. En el
+segundo panel, \emph{labour, election} suben por $v_3$ y los términos de
+negocios y tecnología se concentran abajo. Se repiten sectores temáticos
+análogos a los de la figura~\ref{fig:docs}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig3_terminos_2d.png}
+\caption{Los 8517 términos (gris) proyectados en $\Span(v_1,v_2)$ y
+$\Span(v_2,v_3)$; en color, los 6 términos más característicos de cada tema.}
+\label{fig:terms}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Exploración semántica}
+\label{sec:expl}
+
+Trabajamos en el espacio reducido de dimensión $k=100$. Los términos son las
+filas de $U_k\Sigma_k$ (proyecciones de las filas de $A$ en
+$\Span(v_1,\dots,v_{100})$), los documentos son las filas de $V_k\Sigma_k$, y la
+cercanía se mide con el coseno del ángulo entre vectores.
+
+\paragraph{Ejemplo 1: las palabras se agrupan por significado, no solo por
+coincidencia.} Las vecinas de cada consulta (tabla~\ref{tab:vecinas}) son
+coherentes y recogen variantes y sinónimos sin lematizar.
+
+\begin{table}[H]
+\centering
+\caption{Las 5 palabras más cercanas en el espacio LSA ($k=100$), con su coseno.}
+\label{tab:vecinas}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Palabra & Vecinas más cercanas \\
+\midrule
+\emph{film}    & films (0,88), hollywood (0,87), movie (0,84), productions (0,82), directed (0,79) \\
+\emph{tax}     & taxes (0,90), taxation (0,87), abolishing (0,83), income (0,79), pensioners (0,75) \\
+\emph{england} & robinson (0,78), jonny (0,76), kicker (0,74), wilkinson (0,74), mathew (0,74) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El caso de \emph{england} es sorprendente: entre sus vecinas más próximas
+aparecen términos del \textbf{rugby}, como los nombres del entrenador Andy
+Robinson y el jugador Jonny Wilkinson.
+
+Para contrastar H3 comparamos pares de términos relacionados en TF-IDF (coseno
+entre filas de $A$) y en LSA (tabla~\ref{tab:pares}). La columna ``Noticias con
+ambas'' compara las noticias que tienen las dos palabras con las que tienen al
+menos una.
+
+\begin{table}[H]
+\centering
+\caption{Coseno entre pares de palabras antes y después de proyectar.}
+\label{tab:pares}
+\begin{tabular}{lccc}
+\toprule
+Par & Noticias con ambas & Coseno en TF-IDF & Coseno en LSA ($k=100$) \\
+\midrule
+film / movie     & 75 de 251 & 0,49 & 0,84 \\
+mobile / phone   & 73 de 152 & 0,67 & 0,92 \\
+election / poll  & 50 de 235 & 0,39 & 0,72 \\
+car / vehicle    & 14 de 84  & 0,40 & 0,72 \\
+game / match     & 95 de 402 & 0,35 & 0,58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En los cinco pares el ángulo disminuye. Al proyectar cada fila se descartan sus
+componentes fuera del subespacio, lo que cambia tanto el producto interno como
+las normas del coseno. En estos casos la proyección acerca palabras que
+comparten contexto aunque solo coincidan en parte de las noticias.
+
+\paragraph{Ejemplo 2: documentos vecinos que cruzan temas.} Las vecinas de una
+noticia suelen ser de su tema; por ejemplo, \emph{Google's toolbar sparks
+concern} (\cat{tech}) tiene como vecinas tres notas sobre buscadores. Los casos
+interesantes son los que cruzan temas:
+\begin{itemize}
+  \item \emph{Ink helps drive democracy in Asia} (\cat{tech}, tinta invisible
+  contra el voto múltiple en Kirguistán) se acerca a dos artículos de
+  \cat{politics} sobre elecciones y financiación política (0,66 y 0,65).
+  \item \emph{Brown ally rejects Budget spree} (\cat{politics}) y su vecina
+  \emph{Golden rule `intact' says ex-aide} (\cat{business}, 0,93) tratan ambas
+  la regla fiscal de Gordon Brown.
+  \item \emph{Uganda bans Vagina Monologues} (\cat{entertainment}) queda junto a
+  \emph{Saudi ministry to employ women} (\cat{business}, 0,61), con los derechos
+  de las mujeres como asunto común.
+\end{itemize}
+En total, 74 de las 2115 noticias tienen como vecina más cercana una de otro
+tema. Contamos un cruce por noticia de origen, incluso si la vecindad es mutua.
+Al sumar ambas direcciones, los pares más frecuentes son
+\cat{business}--\cat{politics} (22) y \cat{business}--\cat{tech} (18);
+\cat{sport} participa como origen o destino en 7 cruces.
+
+\paragraph{Ejemplo 3: componentes con significado y agrupamiento sin etiquetas.}
+Las componentes 6 a 10 muestran subtemas reconocibles en sus términos de mayor
+carga. En la 6 aparece el caso judicial de la petrolera rusa Yukos
+(\emph{yukos, court, bankruptcy}), la 7 el atletismo y el escándalo de dopaje de
+Kenteris y Thanou en Atenas, la 8 el rugby del Seis Naciones (\emph{wales,
+ireland, nations}), la 9 mezcla el fútbol de clubes (\emph{chelsea, arsenal,
+liverpool}) con el dopaje y la 10 destaca términos de la industria musical
+(\emph{band, album, chart}).
+Finalmente, k-means con 5 grupos sobre los documentos normalizados en dimensión
+100 reencuentra los temas sin ver las etiquetas (ARI $=0{,}93$; con $k=2$ solo
+$0{,}40$), como muestra la tabla~\ref{tab:kmeans}.
+
+\begin{table}[H]
+\centering
+\caption{Grupos de k-means ($k=100$) frente a los temas de la fuente.}
+\label{tab:kmeans}
+\begin{tabular}{lrrrrr}
+\toprule
+Grupo & \cat{business} & \cat{entertainment} & \cat{politics} & \cat{sport} & \cat{tech} \\
+\midrule
+A & \textbf{478} & 3 & 5 & 1 & 6 \\
+B & 0 & \textbf{352} & 1 & 0 & 3 \\
+C & 14 & 5 & \textbf{391} & 0 & 1 \\
+D & 1 & 0 & 1 & \textbf{498} & 4 \\
+E & 9 & 8 & 4 & 0 & \textbf{330} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Entre el 94\,\% (grupo E) y el 99\,\% (grupos B y D) de las noticias de cada
+grupo pertenecen a un mismo tema. \cat{Sport} es el más limpio: 498 de 499 en un
+solo grupo.
+
+% ---------------------------------------------------------------------------
+\section{Discusión, limitaciones y conclusiones}
+
+\paragraph{Contraste con la hipótesis.}
+\begin{itemize}
+  \item \textbf{H1 se cumple, con un matiz.} Cinco componentes bastan para
+  separar bien los temas del corpus (96,08\,\% de exactitud con 5-NN). En
+  $\Span(u_1,u_2)$ la separación es menor (58,20\,\%): el primer eje captura
+  una dirección común a las noticias y buena parte del contraste aparece
+  a partir del segundo.
+  \item \textbf{H2 se cumple.} \cat{Sport} es el tema más aislado: 498 de sus
+  499 noticias en un grupo y solo 7 cruces de vecindad en los que participa.
+  \cat{Business}--\cat{politics} es la frontera más difusa (22 cruces; k-means
+  asigna 14 noticias de \cat{business} al grupo político) y
+  \cat{business}--\cat{tech} la segunda (18). No anticipamos la cercanía
+  \cat{entertainment}--\cat{tech} (9 cruces): música digital, consolas y
+  televisión de alta definición son temas de ambas secciones.
+  \item \textbf{Los ejemplos apoyan H3.} Los cinco pares probados tienen un
+  coseno mayor en LSA y aparecen variantes morfológicas próximas sin lematizar.
+  El aumento no tiene por qué valer para otros pares.
+\end{itemize}
+
+\paragraph{Resultados inesperados.} Las vecinas de \emph{england} evocan al
+rugby y varias componentes recogen acontecimientos de 2004--2005, como el
+caso Yukos y el dopaje en Atenas. La noticia sobre tinta electoral ilustra
+que un artículo puede compartir vocabulario con más de una sección.
+
+\paragraph{Limitaciones del método.}
+\begin{itemize}
+  \item \emph{Bolsa de palabras:} se pierde el orden y la negación (``no sube''
+  y ``sube'' se parecen).
+  \item \emph{Polisemia:} cada palabra tiene un solo vector. \emph{Game} aparece
+  en el polo deportivo de la componente 2 y en el polo tecnológico
+  (videojuegos) de la 5; el modelo no separa los sentidos por aparición.
+  \item \emph{Interpretación y escala:} damos significado a cada eje a partir
+  de sus términos extremos; la SVD no lo etiqueta. Con corpus mayores, el coste
+  de memoria y tiempo de la matriz y la SVD densas limita el método.
+  \item \emph{Mucha energía descartada:} la separación temática con $k=100$
+  coexiste con un residuo de reconstrucción de aproximadamente el 75\,\%
+  de $\|A\|_F^2$.
+  \item \emph{Dependencia del preprocesamiento:} cambiar stopwords,
+  \code{min\_df} o el esquema de pesos cambia los términos extremos de cada
+  componente.
+\end{itemize}
+
+\paragraph{Limitaciones del corpus.} Son noticias británicas de un solo medio y
+de dos años, con temas amplios definidos por la sección del diario. Las
+componentes finas reflejan los hechos de esa época y no se generalizarían a
+otro período sin comprobarlo. Las etiquetas son editoriales: una vecindad
+entre secciones puede reflejar un asunto compartido por ambas.
+
+\paragraph{Conclusión.} Las proyecciones separan temas con pocas componentes
+pese a descartar gran parte de la energía. La dualidad $Av_i=\sigma_i u_i$
+permite interpretar juntos términos y documentos. LSA sugiere qué noticias
+leer para investigar los cruces y las componentes de eventos; no reemplaza
+esa lectura.
+
+\paragraph{Reproducibilidad.} El \href{\repo}{README del repositorio} indica las
+versiones usadas y los comandos desde la raíz. \code{python descargar\_datos.py}
+obtiene la revisión fijada del corpus; \code{python lsa\_bbc.py} ejecuta los
+módulos de análisis, guarda las figuras en \code{informe/figuras/} y las tablas
+de respaldo en \code{resultados/}. El PDF se compila a partir de esta fuente
+LaTeX y de esas figuras.
+
+% ---------------------------------------------------------------------------
+\small
+\begin{thebibliography}{9}
+\bibitem{greene2006}
+D.~Greene y P.~Cunningham.
+\newblock Practical solutions to the problem of diagonal dominance in kernel
+document clustering.
+\newblock En \emph{Proc.\ 23rd International Conference on Machine Learning
+(ICML)}, 2006.
+\newblock Datos: \url{http://mlg.ucd.ie/datasets/bbc.html}.
+
+\bibitem{deerwester1990}
+S.~Deerwester, S.~T. Dumais, G.~W. Furnas, T.~K. Landauer y R.~Harshman.
+\newblock Indexing by latent semantic analysis.
+\newblock \emph{Journal of the American Society for Information Science},
+41(6):391--407, 1990.
+\end{thebibliography}
+
+\end{document}
